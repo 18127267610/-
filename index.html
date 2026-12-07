@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的作品集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://db.onlinewebfonts.com/c/0e6de1ec911a2e267ff136bbdd384a44?family=Helvetica+Neue+Light" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body id="top">
+  <script>
+    // 检测是否通过 file:// 直接双击打开（此时需要服务器才能工作）
+    if (location.protocol === 'file:') {
+      var warn = document.createElement('div');
+      warn.setAttribute('role', 'alert');
+      warn.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b42318;color:#fff;padding:12px 16px;font:14px/1.6 "Helvetica Neue",Arial,sans-serif;';
+      warn.textContent = '⚠ 当前是直接双击打开的，菜单和作品展示无法工作。请双击运行 start.bat（或执行 node serve.mjs），然后访问 http://127.0.0.1:8123/';
+      document.body.appendChild(warn);
+    }
+  </script>
+
+  <!-- 背景视频（默认使用提示词里的液态玻璃素材，可替换为你自己的视频） -->
+  <video id="bg-video" class="bg-video" aria-hidden="true"
+         autoplay muted loop playsinline preload="auto"
+         src="https://motionsites.org/assets/prompt-media/a47102c095df0c25357f.mp4"></video>
+
+  <!-- 液态玻璃折射滤镜定义 -->
+  <svg class="glass-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="liquid-glass-refraction"
+              x="-30%" y="-30%" width="160%" height="160%"
+              color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.015" numOctaves="3" result="noise" />
+        <feColorMatrix in="SourceAlpha" type="matrix" result="boosted_alpha"
+          values="0 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 100 0" />
+        <feGaussianBlur in="boosted_alpha" stdDeviation="45" result="blurred_alpha" />
+        <feComponentTransfer in="blurred_alpha" result="edge_mask">
+          <feFuncA type="linear" slope="-1.3" intercept="1" />
+        </feComponentTransfer>
+        <feComposite in="noise" in2="edge_mask" operator="arithmetic"
+                     k1="1" k2="0" k3="0" k4="0" result="masked_noise" />
+        <feDisplacementMap in="SourceGraphic" in2="masked_noise" scale="65"
+                           xChannelSelector="R" yChannelSelector="G" result="red_displaced" />
+        <feColorMatrix in="red_displaced" type="matrix" result="red"
+          values="1 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 1 0" />
+        <feDisplacementMap in="SourceGraphic" in2="masked_noise" scale="56"
+                           xChannelSelector="R" yChannelSelector="G" result="green_displaced" />
+        <feColorMatrix in="green_displaced" type="matrix" result="green"
+          values="0 0 0 0 0
+                  0 1 0 0 0
+                  0 0 0 0 0
+                  0 0 0 1 0" />
+        <feDisplacementMap in="SourceGraphic" in2="masked_noise" scale="47"
+                           xChannelSelector="R" yChannelSelector="G" result="blue_displaced" />
+        <feColorMatrix in="blue_displaced" type="matrix" result="blue"
+          values="0 0 0 0 0
+                  0 0 0 0 0
+                  0 0 1 0 0
+                  0 0 0 1 0" />
+        <feBlend in="red" in2="green" mode="screen" result="rg" />
+        <feBlend in="rg" in2="blue" mode="screen" result="chromatic_dispersion" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- 首屏 -->
+  <main class="hero" id="hero">
+    <div class="rule rule--left" aria-hidden="true">
+      <span class="rule__seg rule__seg--end"></span><span class="rule__plus">+</span><span class="rule__seg rule__seg--mid"></span><span class="rule__plus">+</span><span class="rule__seg rule__seg--end"></span>
+    </div>
+    <div class="rule rule--right" aria-hidden="true">
+      <span class="rule__seg rule__seg--end"></span><span class="rule__plus">+</span><span class="rule__seg rule__seg--mid"></span><span class="rule__plus">+</span><span class="rule__seg rule__seg--end"></span>
+    </div>
+
+    <nav class="nav">
+      <button id="menu-open" class="nav__item" aria-expanded="false" aria-controls="menu">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" />
+        </svg>
+        <span class="nav__label nav__label--menu">菜单</span>
+      </button>
+      <a href="#contact" class="nav__item">
+        <span class="nav__dot" aria-hidden="true"></span>
+        <span class="nav__label">联系我</span>
+      </a>
+    </nav>
+
+    <div class="hero-bottom">
+      <div class="lede">
+        <h1 class="lede__title">光影与<br />动效实验</h1>
+        <p class="lede__body" id="lede-body">记录插画、摄影与动画作品，以及那些仍在生长的想法。</p>
+        <a class="chamfer" href="#works">
+          <span class="chamfer__glass" aria-hidden="true"></span>
+          <svg class="chamfer__outline" viewBox="0 0 260 48" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points="14,0 260,0 260,34 246,48 0,48 0,14"
+                     fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+          </svg>
+          <span class="chamfer__label">查看作品</span>
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+
+      <aside class="card group" data-glass-card>
+        <div id="dup-video-container"><canvas id="dup-image"></canvas></div>
+        <div class="card__frost" aria-hidden="true"></div>
+
+        <div class="card__head">
+          <h2 class="card__title">最新作品</h2>
+          <span class="card__index" id="card-index">//02</span>
+        </div>
+
+        <div class="card__body" id="card-body">
+          <div class="finding">
+            <h3 class="finding__title" id="card-f1-title">还没有作品</h3>
+            <p class="finding__text" id="card-f1-text">去后台添加第一件作品，它会出现在这里。</p>
+          </div>
+          <div class="finding">
+            <h3 class="finding__title" id="card-f2-title">—</h3>
+            <p class="finding__text" id="card-f2-text">—</p>
+          </div>
+        </div>
+
+        <svg class="card__wave" viewBox="0 0 220 50" fill="none" aria-hidden="true">
+          <path d="M0 30 C10 30 12 45 18 45 C24 45 26 10 34 10 C42 10 44 40 52 40 C60 40 62 5 70 5 C78 5 80 42 88 42 C96 42 98 15 106 15 C114 15 116 38 124 38 C132 38 134 20 142 20 C150 20 152 35 160 35 C168 35 170 22 178 22 C186 22 188 32 196 32 C204 32 210 28 220 28"
+                stroke="black" stroke-width="1.8" stroke-linecap="round" fill="none" />
+        </svg>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 作品画廊 -->
+  <section id="works" class="works">
+    <header class="works__head">
+      <h2 class="works__title">作品</h2>
+      <p class="works__subtitle">Works · 我的作品集</p>
+    </header>
+    <div class="works__filters" id="works-filters" hidden></div>
+    <div class="works__grid" id="works-grid"></div>
+    <div class="works__empty" id="works-empty" hidden>
+      <p>这里还没有作品。</p>
+      <p class="works__empty-hint">打开 <a href="./admin.html">后台管理</a> 添加你的第一件作品吧。</p>
+    </div>
+  </section>
+
+  <!-- 关于 -->
+  <section id="about" class="about">
+    <h2 class="about__title">关于</h2>
+    <p class="about__body" id="about-body">这里是我的个人作品集，收录插画、摄影与动画作品。欢迎联系交流。</p>
+  </section>
+
+  <!-- 联系 -->
+  <section id="contact" class="contact">
+    <h2 class="contact__title">联系</h2>
+    <a class="contact__mail" id="contact-mail" href="mailto:hello@example.com">hello@example.com</a>
+  </section>
+
+  <!-- 全屏菜单 -->
+  <div class="menu" id="menu">
+    <div class="menu__backdrop" id="menu-backdrop"></div>
+    <div class="menu__panel">
+      <button class="menu__close" id="menu-close">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+        </svg>
+        <span>关闭</span>
+      </button>
+      <nav class="menu__nav">
+        <a class="menu__link" href="#top"><span class="menu__linkText">首页</span>
+          <svg class="menu__arrow icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+        <a class="menu__link" href="#works"><span class="menu__linkText">作品</span>
+          <svg class="menu__arrow icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+        <a class="menu__link" href="#about"><span class="menu__linkText">关于</span>
+          <svg class="menu__arrow icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+        <a class="menu__link" href="#contact"><span class="menu__linkText">联系</span>
+          <svg class="menu__arrow icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+      </nav>
+      <div class="menu__foot">
+        <span class="menu__footLabel">联系我</span>
+        <a class="menu__mail" id="menu-mail" href="mailto:hello@example.com">hello@example.com</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 灯箱（作品预览） -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox__close" id="lightbox-close" aria-label="关闭">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+      </svg>
+    </button>
+    <button class="lightbox__nav lightbox__nav--prev" id="lightbox-prev" aria-label="上一张">‹</button>
+    <button class="lightbox__nav lightbox__nav--next" id="lightbox-next" aria-label="下一张">›</button>
+    <div class="lightbox__stage" id="lightbox-stage"></div>
+    <div class="lightbox__meta">
+      <h3 class="lightbox__title" id="lightbox-title"></h3>
+      <p class="lightbox__desc" id="lightbox-desc"></p>
+      <div class="lightbox__actions" id="lightbox-actions"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./glass-card.js"></script>
+  <script type="module" src="./ui.js"></script>
+</body>
+</html>

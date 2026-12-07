@@ -79,23 +79,25 @@ node serve.mjs
 - 首屏玻璃折射素材来自设计提示词里的远程地址；若网络不可达，卡片会自动降级为半透明底，不影响使用。
 - 数据全部保存在本地 `data/works.json` 与 `uploads/` 中，备份这两处即可。
 
-## 发布到 GitHub Pages（与本地作品保持同步）
+## 发布到 GitHub Pages（已上线，国内网络专用方案）
 
-前台已改为直接读取静态的 `data/works.json`，所以本地和线上行为一致。发布后，你在本地用后台添加作品，再双击 `发布.bat` 即可同步上线。
+由于国内网络访问 GitHub 的 git 协议经常被墙，本项目用 `sync.mjs` 脚本**通过 GitHub 网页接口（REST API）直接上传文件**，绕开 git 协议，稳定可用。
 
-### 一次性准备（只需做一次）
+### 网站地址
 
-1. 在 GitHub 新建一个**空的公开仓库**（不要勾选 README / .gitignore），例如 `my-portfolio`；
-2. 复制仓库地址（形如 `https://github.com/你的用户名/my-portfolio.git`）；
-3. 双击运行 `首次发布.bat`，粘贴仓库地址回车——会自动 git 初始化并推送到 GitHub；
-4. 打开 GitHub 仓库页 → **Settings → Pages**，Source 选 **Deploy from a branch**，分支选 **main**，目录选 **/(root)**，保存；
-5. 等 1～2 分钟，访问 `https://你的用户名.github.io/my-portfolio/` 即可看到网站。
+https://18127267610.github.io/-/
 
 ### 以后每次加完作品（同步）
 
-双击运行 `发布.bat`，它会自动提交并推送；线上约 1 分钟后更新。
+1. 本地用后台添加作品（`node serve.mjs` → `/admin.html`）；
+2. 双击运行 **`同步.bat`**（内部执行 `node sync.mjs`）；
+3. 等 1～2 分钟，线上自动更新。
 
-> 提示：
-> - 仓库是公开的，`data/works.json` 里的邮箱等信息也会公开（对个人作品集属正常）。
-> - GitHub 单文件上限 100MB，超大视频请先压缩（压成 H.264 / 较低码率），或改用外链视频。
-> - 线上打开 `/admin.html` 只读、不能上传（静态托管无法写文件），会显示提示；管理作品请在本地进行。
+### 原理与注意
+
+- `sync.mjs` 把 `index.html`、`styles.css`、`*.js`、`data/`、`uploads/` 等网站文件，通过 GitHub API 一次性上传并提交；
+- GitHub Token 保存在本地 `sync-token.txt`（已加入 .gitignore，**不会**被上传，请勿删除/外传）；
+- 仓库是公开的，`data/works.json` 里的邮箱等信息也会公开（个人作品集属正常）；
+- GitHub 单文件上限 100MB，超大视频请先压缩，或改用外链；
+- 线上 `/admin.html` 只读（静态托管无法写文件），管理作品请在本地进行；
+- GitHub Pages 在国内访问偏慢（首次打开约几秒），属正常现象；如需国内秒开，可后续迁移到腾讯云 COS / 阿里云 OSS。
